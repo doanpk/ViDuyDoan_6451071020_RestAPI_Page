@@ -1,0 +1,109 @@
+﻿@{
+    ViewData["Title"] = "Thực Hành Đăng Nhập Facebook";
+}
+
+<div id="fb-root"></div>
+<script async defer crossorigin="anonymous" src="https://connect.facebook.net/vi_VN/sdk.js"></script>
+
+<div class="container mt-5">
+    <h1 class="text-center">@ViewData["Title"]</h1>
+    <p class="text-center text-muted">5.9 – Bài tập thực hành</p>
+
+    <div id="login-section" class="text-center mt-4">
+        <h4 class="mb-3">Vui lòng đăng nhập để tiếp tục</h4>
+        <button id="btn-login" class="btn btn-lg btn-primary shadow" onclick="loginFacebook()">
+            Đăng nhập bằng Facebook
+        </button>
+    </div>
+
+    <div id="profile-card" class="card mx-auto mt-5 shadow-lg" style="max-width: 650px; display: none; border-radius: 15px;">
+        <div class="card-header bg-primary text-white text-center py-3" style="border-top-left-radius: 15px; border-top-right-radius: 15px;">
+            <h3 class="m-0">Thông tin người dùng</h3>
+        </div>
+        <div class="card-body p-4">
+            <div class="row align-items-center">
+                <div class="col-md-4 text-center mb-3 mb-md-0">
+                    <img id="fb-picture" src="" class="img-fluid rounded-circle border p-2 shadow-sm" alt="Profile Picture" style="width: 150px; height: 150px; object-fit: cover;">
+                </div>
+                <div class="col-md-8">
+                    <div class="mb-3">
+                        <h5 class="text-muted mb-1">Tên tài khoản:</h5>
+                        <p id="fb-name" class="h3 text-dark font-weight-bold m-0"></p>
+                    </div>
+
+                    <div class="mb-3">
+                        <span class="text-muted">Facebook ID:</span>
+                        <span id="fb-id" class="text-secondary ms-2 font-monospace"></span>
+                    </div>
+
+                    <div class="mb-2">
+                        <h5 class="text-muted mb-1">Email liên hệ:</h5>
+                        <p id="fb-email" class="h5 text-success font-weight-bold m-0"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer text-center py-3 bg-light" style="border-bottom-left-radius: 15px; border-bottom-right-radius: 15px;">
+            <button class="btn btn-danger btn-lg shadow" onclick="logoutFacebook()">
+                Đăng xuất
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 1. Khởi tạo Facebook SDK
+    window.fbAsyncInit = function() {
+        FB.init({
+            appId      : '972537382086706', //  App ID
+            cookie     : true,
+            xfbml      : false,
+            version    : 'v18.0'
+        });
+    };
+
+    // 2. Hàm xử lý khi bấm nút Đăng nhập
+    function loginFacebook() {
+        FB.login(function(response) {
+            if (response.authResponse) {
+                testAPI();
+            } else {
+                alert('Đăng nhập thất bại hoặc đã bị hủy.');
+            }
+        }, {scope: 'public_profile,email'});
+    }
+
+    // 3. Hàm gọi API và VẼ GIAO DIỆN
+    function testAPI() {
+        // Gọi API lấy thông tin (xin thêm picture.width để ảnh rõ nét)
+        FB.api('/me?fields=id,name,email,picture.width(250)', function(response) {
+            console.log('Thành công:', response);
+
+            // --- BƯỚC MỚI: ĐỔ DỮ LIỆU JSON VÀO CÁC THẺ HTML ---
+            // Đặt ảnh: tìm thẻ có ID 'fb-picture' và set thuộc tính src
+            document.getElementById('fb-picture').src = response.picture.data.url;
+            // Đặt tên: tìm thẻ 'fb-name' và chèn text vào
+            document.getElementById('fb-name').innerText = response.name;
+            // Đặt ID
+            document.getElementById('fb-id').innerText = response.id;
+            // Đặt Email 
+            document.getElementById('fb-email').innerText = response.email || 'Private';
+
+            // --- CHUYỂN ĐỔI GIAO DIỆN ---
+            // Ẩn phần đăng nhập
+            document.getElementById('login-section').style.display = 'none';
+            // Hiện card thông tin lên
+            document.getElementById('profile-card').style.display = 'block';
+        });
+    }
+
+    // 4. Hàm xử lý Đăng xuất
+    function logoutFacebook() {
+        FB.logout(function(response) {
+            console.log('Đã đăng xuất.');
+            // Chuyển lại giao diện ban đầu
+            document.getElementById('login-section').style.display = 'block';
+            document.getElementById('profile-card').style.display = 'none';
+        });
+    }
+</script>
